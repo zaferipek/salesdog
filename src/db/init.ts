@@ -5,13 +5,8 @@ import { execSql, isLocalPglite, query } from "./index";
 import { loadEnvFile } from "./env";
 
 const DEFAULT_USERS = [
-  { email: "zafer@interplast.com", fullName: "Zafer İpek", role: "admin" },
-  { email: "ugur@interplast.com", fullName: "Uğur Gür", role: "sales" },
-  { email: "serdar@interplast.com", fullName: "Serdar Sağbil", role: "sales" },
-  { email: "eytan@interplast.com", fullName: "Eytan Hiçsolmaz", role: "sales" },
-  { email: "feridun@interplast.com", fullName: "Feridun Caglar", role: "sales" },
-  { email: "sahin@interplast.com", fullName: "Sahin Ozturk", role: "sales" },
-  { email: "hakan@interplast.com", fullName: "Hakan Kuru", role: "sales" },
+  { email: "zafer.ipek@interplastkimya.com", fullName: "Zafer İpek", role: "admin" },
+  { email: "feridun.caglar@interplastkimya.com", fullName: "Feridun Caglar", role: "sales" },
 ];
 
 export async function initDatabase(): Promise<void> {

@@ -9,7 +9,8 @@
     "lint": "next lint",
     "db:init": "tsx src/db/init.ts",
     "db:import-customers": "tsx src/db/import-customers.ts",
-    "db:set-password": "tsx src/db/set-password.ts"
+    "db:set-password": "tsx src/db/set-password.ts",
+    "db:reset-users": "tsx src/db/reset-users.ts"
   },
   "engines": {
     "node": ">=20"

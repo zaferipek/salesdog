@@ -7,7 +7,7 @@ const IS_DEV = process.env.NODE_ENV !== "production";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(IS_DEV ? "zafer@interplast.com" : "");
+  const [email, setEmail] = useState(IS_DEV ? "zafer.ipek@interplastkimya.com" : "");
   const [password, setPassword] = useState(IS_DEV ? "salesdog123" : "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -100,8 +100,7 @@ export default function LoginPage() {
               Varsayılan pilot hesapları (şifre: <code className="font-mono">salesdog123</code>):
             </div>
             <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
-              <div>zafer@interplast.com · ugur@interplast.com · serdar@interplast.com</div>
-              <div>eytan@interplast.com · feridun@interplast.com · sahin@interplast.com · hakan@interplast.com</div>
+              <div>zafer.ipek@interplastkimya.com · feridun.caglar@interplastkimya.com</div>
             </div>
           </div>
         ) : null}
