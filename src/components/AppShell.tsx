@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Home,
+  CheckSquare,
   Building2,
   ClipboardList,
   Package,
@@ -20,6 +22,8 @@ interface AppShellProps {
 }
 
 const ACTIVE_NAV = [
+  { href: "/home", label: "Ana Sayfa", icon: Home },
+  { href: "/tasks", label: "Görevler", icon: CheckSquare },
   { href: "/customers", label: "Müşteriler", icon: Building2 },
   { href: "/visits", label: "Ziyaret Raporları", icon: ClipboardList },
   { href: "/orders", label: "Sipariş & Satış", icon: Package },
@@ -48,7 +52,7 @@ export function AppShell({ user, children }: AppShellProps) {
     <div className="flex min-h-screen bg-slate-50">
       <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
         <div className="border-b border-slate-200 px-5 py-4">
-          <Link href="/customers" className="flex items-center gap-2">
+          <Link href="/home" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
               SD
             </div>

@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import bcrypt from "bcryptjs";
 import { loadEnvFile } from "./env";
 import { isLocalPglite, query } from "./index";
@@ -38,6 +40,12 @@ async function main() {
 
   console.log("\nYeni kullanıcılar ve otomatik oluşturulan şifreler:\n");
 
+  const lines: string[] = [
+    `SalesDog Yeni Kullanıcı Şifreleri (${mode})`,
+    `Tarih: ${new Date().toLocaleString("tr-TR")}`,
+    "",
+  ];
+
   for (const u of TARGET_USERS) {
     const plainPassword = generateStrongPassword(16);
     const hash = await bcrypt.hash(plainPassword, 12);
@@ -59,13 +67,20 @@ async function main() {
       [userId, u.fullName]
     );
 
-    console.log(`  E-posta : ${u.email}`);
-    console.log(`  Ad      : ${u.fullName} (${u.role})`);
-    console.log(`  Şifre   : ${plainPassword}`);
-    console.log("");
+    const block = [
+      `E-posta : ${u.email}`,
+      `Ad      : ${u.fullName} (${u.role})`,
+      `Şifre   : ${plainPassword}`,
+      "",
+    ];
+    lines.push(...block);
+    console.log(block.join("\n"));
   }
 
-  console.log("Not: Bu şifreleri güvenli bir yere kaydedin; bir daha gösterilmeyecek.");
+  const outPath = path.join(process.cwd(), ".local-passwords.txt");
+  fs.writeFileSync(outPath, lines.join("\n"), "utf8");
+  console.log(`Şifreler ayrıca şu dosyaya kaydedildi: ${outPath}`);
+  console.log("Not: Bu dosyayı şifreleri not aldıktan sonra silebilirsiniz (GitHub'a gitmez).");
 }
 
 main()

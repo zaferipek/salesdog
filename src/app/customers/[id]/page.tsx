@@ -2,10 +2,12 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/db";
-import { requireUser } from "@/lib/auth";
+import { getAllUsers, requireUser } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 import { FieldItem } from "@/components/FieldItem";
 import { VisitForm } from "@/components/VisitForm";
+import { TaskForm } from "@/components/TaskForm";
+import { TaskList, type TaskRow } from "@/components/TaskList";
 import { formatDateTR, formatKg, TURKISH_MONTHS } from "@/lib/format";
 
 interface CustomerDetailPageProps {
@@ -22,7 +24,7 @@ export default async function CustomerDetailPage({
 
   const currentYear = 2026;
 
-  const [customerRes, visitsRes, ordersRes, probRes] = await Promise.all([
+  const [customerRes, visitsRes, ordersRes, probRes, tasksRes, users] = await Promise.all([
     query<{
       id: number;
       erp_id: string | null;
@@ -84,6 +86,19 @@ export default async function CustomerDetailPage({
        LIMIT 1`,
       [customerId, currentYear]
     ),
+    query<TaskRow>(
+      `SELECT t.id, t.title, t.description, t.status, t.priority, t.source,
+              t.due_date::text AS due_date, t.completed_at::text AS completed_at,
+              t.customer_id, c.name AS customer_name, u.full_name AS assigned_name,
+              (t.due_date IS NOT NULL AND t.due_date < CURRENT_DATE) AS is_overdue
+       FROM tasks t
+       JOIN customers c ON c.id = t.customer_id
+       LEFT JOIN users u ON u.id = t.assigned_user_id
+       WHERE t.customer_id = $1 AND t.status = 'acik'
+       ORDER BY t.due_date ASC NULLS LAST, t.id DESC`,
+      [customerId]
+    ),
+    getAllUsers(),
   ]);
 
   const customer = customerRes.rows[0];
@@ -220,6 +235,21 @@ export default async function CustomerDetailPage({
         {/* Ziyaret Zaman Akışı */}
         <div className="space-y-4 lg:col-span-2">
           <VisitForm customerId={customer.id} customerName={customer.name} />
+
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Açık Görevler ({tasksRes.rows.length})
+            </h2>
+            <TaskForm
+              customers={[]}
+              users={users.map((u) => ({ id: u.id, fullName: u.fullName }))}
+              currentUserId={user.id}
+              fixedCustomerId={customer.id}
+            />
+            {tasksRes.rows.length > 0 ? (
+              <TaskList tasks={tasksRes.rows} showAssignee />
+            ) : null}
+          </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-4 text-sm font-semibold text-slate-900">

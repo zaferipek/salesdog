@@ -5,6 +5,7 @@ out/
 .env.local
 .env*.local
 .local-db/
+.local-passwords.txt
 Veriler/
 *.log
 .DS_Store

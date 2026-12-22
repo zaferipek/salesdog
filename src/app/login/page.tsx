@@ -27,7 +27,7 @@ export default function LoginPage() {
         setError(data.error || "Giriş başarısız.");
         return;
       }
-      router.push("/customers");
+      router.push("/home");
       router.refresh();
     } catch {
       setError("Sunucuya ulaşılamadı.");

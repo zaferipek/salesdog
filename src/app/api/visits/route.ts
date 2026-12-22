@@ -103,5 +103,25 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return NextResponse.json({ visit: insertRes.rows[0] }, { status: 201 });
+  const visit = insertRes.rows[0] as { id: number };
+
+  if (body.nextFollowUpDate) {
+    const firstAction = body.aiApproved ? body.aiSuggestedActions?.[0] : undefined;
+    await query(
+      `INSERT INTO tasks (title, description, customer_id, visit_report_id, assigned_user_id,
+                          created_by, due_date, priority, source)
+       SELECT $1, $2, c.id, $3, $4, $4, $5, 'normal', 'ziyaret_takip'
+       FROM customers c WHERE c.id = $6`,
+      [
+        firstAction ? `Takip: ${firstAction}` : "Ziyaret sonrası takip",
+        body.notes.trim().slice(0, 300),
+        visit.id,
+        user.id,
+        body.nextFollowUpDate,
+        body.customerId,
+      ]
+    );
+  }
+
+  return NextResponse.json({ visit }, { status: 201 });
 }

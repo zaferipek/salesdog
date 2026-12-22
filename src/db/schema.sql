@@ -93,3 +93,40 @@ CREATE TABLE IF NOT EXISTS probability_entries (
 
 CREATE INDEX IF NOT EXISTS probability_entries_year_idx
   ON probability_entries (year, month);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
+  visit_report_id INTEGER REFERENCES visit_reports(id) ON DELETE SET NULL,
+  assigned_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  due_date DATE,
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('dusuk', 'normal', 'yuksek')),
+  status TEXT NOT NULL DEFAULT 'acik' CHECK (status IN ('acik', 'tamamlandi')),
+  source TEXT NOT NULL DEFAULT 'manuel', -- 'manuel' | 'ziyaret_takip'
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS tasks_assigned_status_idx
+  ON tasks (assigned_user_id, status, due_date);
+CREATE INDEX IF NOT EXISTS tasks_customer_idx ON tasks (customer_id);
+
+-- Admin tarafından belirlenen genel ayarlar (ör. varsayılan ana sayfa düzeni)
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL,
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Kullanıcının ana sayfa tercihi: varsayılan veya kendi özel düzeni
+CREATE TABLE IF NOT EXISTS user_dashboard_prefs (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL DEFAULT 'default' CHECK (mode IN ('default', 'custom')),
+  custom_layout JSONB,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
